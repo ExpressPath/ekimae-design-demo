@@ -583,6 +583,10 @@ footer strong{color:var(--gold)}
 @media (min-width:900px){.np .np-list{display:block;columns:2;column-gap:1.6rem}.np .np-list>li{break-inside:avoid}.np .np-list>li>a{font-size:min(1.75rem,2.05vw,4.6svh);white-space:nowrap;gap:.6rem;min-height:0;padding:.22em 0}.np .np-sub{gap:0 .9rem;padding-left:2.3rem!important}.np .np-sub a{font-size:.9rem;min-height:30px;gap:.45rem;white-space:nowrap}}
 @media (min-width:900px) and (max-height:700px){.np .np-list>li>a{padding:.08em 0}.np .np-sub a{font-size:.8rem;min-height:22px}.np .np-body{gap:.5rem;justify-content:flex-start}}
 .dbtns{display:flex;flex-wrap:wrap;gap:.6rem}
+
+
+.hero .hslide{translate:none!important;animation:none!important}
+.hero .hero-txt>*,.hero .hero-hint{translate:none!important;animation:none!important;opacity:1!important}
 </style>
 </head>
 <body>
@@ -887,13 +891,9 @@ footer strong{color:var(--gold)}
   var tQ = 0, tP = 0, tDrift = 1.5; // furthest point reached: scrolling back up never undraws anything
   function tateFx(){
     if (reduce) return;
-    var r = tate.getBoundingClientRect(), vh = window.innerHeight;
-    if (r.bottom < -60 || r.top > vh + 60) return;
-    var a = tArt.getBoundingClientRect(), a0 = vh * .88, a1 = Math.min(vh * .41, vh * .62 - a.height / 2), q = (tQ = Math.max(tQ, soft((a0 - a.top) / (a0 - a1)))) * tOk;
-    tDrift = Math.min(tDrift, clamp((a.top + a.height / 2) / vh, -.5, 1.5));
+    var q = tQ * tOk, p = tP;
     tArt.style.clipPath = "inset(0 0 0 " + ((1 - q) * 100).toFixed(2) + "% round 24px)";
-    tImg.style.transform = "translate3d(0," + (tDrift * 5 - 2.5).toFixed(2) + "%,0) scale(" + (1.14 - q * .1).toFixed(4) + ")";
-    var x = tText.getBoundingClientRect(), x0 = vh * .77, x1 = vh * .26, p = tP = Math.max(tP, clamp((x0 - x.top) / (x0 - x1)));
+    tImg.style.transform = "scale(" + (1.12 - q * .1).toFixed(4) + ")";
     for (var i=0;i<tCols.length;i++){
       var c = clamp((p - i * .17) / .32);
       tCols[i].style.clipPath = "inset(0 0 " + ((1 - c) * 100).toFixed(2) + "% 0)";
@@ -971,8 +971,8 @@ footer strong{color:var(--gold)}
     fx.forEach(function(f, i){
       var r = f.e.getBoundingClientRect();
       if (r.bottom < -vh * .5 || r.top > vh * 1.5) return;
-      var v = f.v.getBoundingClientRect(), y0 = vh * .84, y1 = Math.min(vh * .35, vh * .57 - v.height / 2), q = f.qm = reduce ? 1 : Math.max(f.qm || 0, clamp((y0 - v.top) / (y0 - y1)));
-      var x = f.t.getBoundingClientRect(), w = f.wm = reduce ? 1 : Math.max(f.wm || 0, soft((vh * .93 - (x.top - (f.dy || 0))) / (vh * .3)));
+      var q = reduce ? 1 : f.qm || 0;
+      var w = reduce ? 1 : f.wm || 0;
       f.dy = (1 - w) * 48;
       f.t.style.opacity = w.toFixed(3);
       f.t.style.transform = "translate3d(0," + f.dy.toFixed(1) + "px,0)";
@@ -1005,15 +1005,7 @@ footer strong{color:var(--gold)}
   var bands = [].slice.call(document.querySelectorAll(".band")).map(function(b){ return {b: b, t: b.querySelector(".band-track"), dir: parseFloat(b.getAttribute("data-dir")) || -1, w: 0}; });
   function measure(){ bands.forEach(function(o){ o.w = o.t.firstElementChild.offsetWidth || 1; }); }
   var bandY = window.scrollY;
-  function bandsFx(){
-    if (reduce) return;
-    var vh = window.innerHeight, y = window.scrollY, dy = Math.max(0, y - bandY);
-    bandY = y;
-    bands.forEach(function(o){
-      var r = o.b.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
-      bandMove(o, Math.min(dy, vh) * .4);
-    });
-  }
+  function bandsFx(){}
   function bandMove(o, px){
     o.d = ((o.d || 0) + px) % o.w;
     o.t.style.transform = "translate3d(" + (o.dir < 0 ? -o.d : o.d - o.w).toFixed(1) + "px,0,0)";
@@ -1041,7 +1033,7 @@ footer strong{color:var(--gold)}
   function accessFx(){
     var r = mapEl.getBoundingClientRect(), vh = window.innerHeight;
     if (r.bottom < 0 || r.top > vh) return;
-    var q = mapQ = Math.max(mapQ, soft((vh * .61 - r.top) / (vh * .45)));
+    var q = mapQ;
     routeEl.style.strokeDashoffset = reduce ? "0" : (1 - q).toFixed(3);
   }
 
@@ -1073,14 +1065,32 @@ footer strong{color:var(--gold)}
       });
     });
   }
-  if (!reduce){
-    selfDraw(function(){ return tQ; }, function(v){ tQ = v; }, tateFx, function(){ return tArt.getBoundingClientRect().top; }, function(){ tDrift = 1.5; });
-    selfDraw(function(){ return tP; }, function(v){ tP = v; }, tateFx, function(){ return tText.getBoundingClientRect().top; });
-    selfDraw(function(){ return mapQ; }, function(v){ mapQ = v; }, accessFx, function(){ return mapEl.getBoundingClientRect().top; }, function(){ routeEl.style.strokeDashoffset = "1"; });
-    fx.forEach(function(f){
-      selfDraw(function(){ return f.qm || 0; }, function(v){ f.qm = v; }, factsFx, function(){ return f.v.getBoundingClientRect().top; });
-      selfDraw(function(){ return f.wm || 0; }, function(v){ f.wm = v; }, factsFx, function(){ return f.t.getBoundingClientRect().top - (f.dy || 0); });
+  var starters = [];
+  // when the top of the thing passes the line, play it from 0 to 1 in its own time
+  function startAt(line, ms, set, draw, top, also){
+    var on = false, run = 0;
+    starters.push(function(vh){
+      if (on || top() >= vh * line) return;
+      on = true; var me = ++run, t0 = 0;
+      requestAnimationFrame(function step(t){
+        if (me !== run) return;
+        if (!t0) t0 = t;
+        var k = clamp((t - t0) / ms); set(1 - Math.pow(1 - k, 2)); draw();
+        if (k < 1) requestAnimationFrame(step);
+      });
     });
+    rewinders.push(function(vh){ if (on && top() > vh){ on = false; run++; set(0); if (also) also(); draw(); } });
+  }
+  function startFx(){ var vh = window.innerHeight; starters.forEach(function(fn){ fn(vh); }); }
+  if (!reduce){
+    startAt(.76, 1000, function(v){ tQ = v; }, tateFx, function(){ return tArt.getBoundingClientRect().top; });
+    startAt(.72, 1900, function(v){ tP = v; }, tateFx, function(){ return tText.getBoundingClientRect().top; });
+    startAt(.66, 1300, function(v){ mapQ = v; }, accessFx, function(){ return mapEl.getBoundingClientRect().top; }, function(){ routeEl.style.strokeDashoffset = "1"; });
+    fx.forEach(function(f){
+      startAt(.72, 1300, function(v){ f.qm = v; }, factsFx, function(){ return f.v.getBoundingClientRect().top; });
+      startAt(.84, 650, function(v){ f.wm = v; }, factsFx, function(){ return f.t.getBoundingClientRect().top - (f.dy || 0); });
+    });
+    tateFx();
   }
   if (!reduce) rewinders.push(function(vh){ if (lScene.classList.contains("go") && lStage.getBoundingClientRect().top > vh) lScene.classList.remove("go"); });
   var turnY = window.scrollY;
@@ -1095,7 +1105,7 @@ footer strong{color:var(--gold)}
     else if (y < peakY - 24){ peakY = y; finishers.forEach(function(fn){ fn(); }); } // 24px: ignore a trembling finger
   }
 
-  function frame(){ turnFx(); heroFx(); tateFx(); lunchFx(); factsFx(); bandsFx(); accessFx(); chromeFx(); }
+  function frame(){ turnFx(); startFx(); heroFx(); tateFx(); lunchFx(); factsFx(); bandsFx(); accessFx(); chromeFx(); }
   var queued = false, lenis = null;
   function onScroll(){ if (lenis || queued) return; queued = true; requestAnimationFrame(function(){ queued = false; frame(); }); }
   window.addEventListener("scroll", onScroll, {passive: true});
@@ -1211,12 +1221,11 @@ footer strong{color:var(--gold)}
     function pageTop(el){ var y = 0; while (el){ y += el.offsetTop; el = el.offsetParent; } return y; } // ignores transforms
     function oneWay(el, a, b, anim, o){
       o = o || {}; var best = o.from || 0, top = pageTop(el), st;
-      function end(){ return Math.min(ST.maxScroll(window), pageTop(el) + (o.leave ? el.offsetHeight : 0) + (o.shift ? o.shift() : 0) - window.innerHeight * b); }
-      function go(self){
-        if (self.progress <= best) return;
-        best = self.progress; idleFx();
-        if (o.smooth) G.to(anim, {progress: best, duration: o.smooth, ease: "power2.out", overwrite: true}); else anim.progress(best);
-        if (o.save) o.save(best);
+      var line = a - (a - b) * .15;
+      function go(){
+        if (best) return;
+        best = 1; if (o.save) o.save(1);
+        G.to(anim, {progress: 1, duration: o.dur || .85, delay: o.delay || 0, ease: "none", overwrite: true});
       }
       anim.pause(); anim.progress(best);
       rewinders.push(function(vh, y){
@@ -1224,12 +1233,8 @@ footer strong{color:var(--gold)}
         best = 0; if (o.save) o.save(0);
         G.killTweensOf(anim); anim.progress(0);
       });
-      if (!o.leave) finishers.push(function(){
-        if ((st && st.dead) || !(best > 0 && best < 1)) return;
-        var from = best; best = 1; if (o.save) o.save(1);
-        G.to(anim, {progress: 1, duration: .5 + .7 * (1 - from), ease: "power2.out", overwrite: true});
-      });
-      st = ST.create({start: function(){ top = pageTop(el); return Math.max(0, Math.min(end() - 1, pageTop(el) + (o.shift ? o.shift() : 0) - window.innerHeight * a)); }, end: end, onUpdate: go, onRefresh: go});
+      st = ST.create({start: function(){ top = pageTop(el); return Math.max(0, Math.min(ST.maxScroll(window) - 2, top + (o.shift ? o.shift() : 0) - window.innerHeight * line)); }, end: "+=200000",
+        onUpdate: function(s){ if (s.progress > 0) go(); }, onRefresh: function(s){ if (s.progress > 0) go(); }});
       return st;
     }
     function assemble(sel, o){
@@ -1254,26 +1259,24 @@ footer strong{color:var(--gold)}
     assemble(".faq details", {y: 40});
     assemble(".srcgrid li", {y: 60});
     assemble(".access .eyebrow, .faq-sec .eyebrow, .voices .eyebrow, .sources .eyebrow, .dishes .eyebrow", {y: 30});
-    // the photos in the wall drift slightly while they are on screen
-    [].slice.call(document.querySelectorAll(".dgrid figure")).forEach(function(f, i){
-      var img = f.querySelector("img"), k = [5, -4, 3, -5][i % 4];
-      oneWay(f, 1, 0, G.fromTo(img, {yPercent: -k}, {yPercent: k, ease: "none", paused: true}), {leave: true, smooth: .3});
-    });
     var tl = document.querySelector(".today .tl");
-    oneWay(tl, .8, .45, G.fromTo(".today .seg", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", ease: "none", paused: true}), {shift: function(){ return 60 * KY; }});
-    oneWay(tl, .51, .43, G.fromTo(".today .tl-now", {opacity: 0}, {opacity: 1, ease: "none", paused: true}), {shift: function(){ return 60 * KY; }});
+    oneWay(tl, .8, .45, G.fromTo(".today .seg", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", ease: "none", paused: true}), {dur: .9, shift: function(){ return 60 * KY; }});
+    oneWay(tl, .8, .45, G.fromTo(".today .tl-now", {opacity: 0}, {opacity: 1, ease: "none", paused: true}), {dur: .4, delay: .85, shift: function(){ return 60 * KY; }});
     if (SP){
       [].slice.call(document.querySelectorAll("h2.title")).forEach(function(h){
         var trig = null, reached = 0;
         SP.create(h, {type: "lines,chars", mask: "lines", autoSplit: true, onSplit: function(self){
           if (trig){ trig.dead = true; trig.kill(); }
           var an = G.fromTo(self.chars, {yPercent: 125, opacity: 0}, {yPercent: 0, opacity: 1, ease: "power2.out", stagger: {each: .04}, paused: true});
-          trig = oneWay(h, .84, .45, an, {from: reached, save: function(v){ reached = v; }});
+          trig = oneWay(h, .84, .45, an, {dur: an.duration(), from: reached, save: function(v){ reached = v; }});
           return an;
         }});
       });
     }
     ST.refresh();
+    var again = 0, remeasure = function(){ clearTimeout(again); again = setTimeout(function(){ ST.refresh(); }, 180); };
+    if ("ResizeObserver" in window){ var ro = new ResizeObserver(remeasure); [].slice.call(document.querySelectorAll("main > section, main > div")).forEach(function(e){ ro.observe(e); }); }
+    if (document.fonts){ document.fonts.ready.then(remeasure); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasure); }
   }
 })();
 </script>
